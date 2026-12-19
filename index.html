@@ -62,27 +62,4 @@
       <label>Parol</label>
       <input id="password" type="password" placeholder="Parol" required />
 
-      <label>Kod</label>
-      <input id="code" type="text" placeholder="Masalan: MK-1001" required />
-
-      <button type="submit">Kirish</button>
-    </form>
-  </div>
-
-  <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
-
-    document.getElementById("loginForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const payload = {
-        login: document.getElementById("login").value.trim(),
-        password: document.getElementById("password").value,
-        code: document.getElementById("code").value.trim()
-      };
-      tg.sendData(JSON.stringify(payload));
-      tg.close();
-    });
-  </script>
-</body>
-</html>
+      
