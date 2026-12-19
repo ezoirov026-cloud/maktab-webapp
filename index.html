@@ -63,5 +63,23 @@
       <input id="password" type="password" placeholder="Parol" required />
       <button type="submit">Kirish</button>
     </form>
+    </div>
+
+    <script>
+      const tg = window.Telegram.WebApp;
+      tg.expand();
+
+      document.getElementById("loginForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const payload = {
+          login: document.getElementById("login").value,
+          password: document.getElementById("password").value
+        };
+        tg.sendData(JSON.stringify(payload));
+        tg.close();
+      });
+    </script>
+  </body>
+</html>
 
       
