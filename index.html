@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kirish</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    h2 { margin: 0 0 14px; font-size: 20px; text-align: center; }
+    label { display: block; font-size: 13px; margin-top: 12px; color: #cbd5e1; }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 6px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #fff;
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Maktabga kirish</h2>
+    <form id="loginForm">
+      <label>Login</label>
+      <input id="login" type="text" placeholder="Masalan: ali.valiyev" required />
+
+      <label>Parol</label>
+      <input id="password" type="password" placeholder="Parol" required />
+
+      <label>Kod</label>
+      <input id="code" type="text" placeholder="Masalan: MK-1001" required />
+
+      <button type="submit">Kirish</button>
+    </form>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const payload = {
+        login: document.getElementById("login").value.trim(),
+        password: document.getElementById("password").value,
+        code: document.getElementById("code").value.trim()
+      };
+      tg.sendData(JSON.stringify(payload));
+      tg.close();
+    });
+  </script>
+</body>
+</html>
