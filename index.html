@@ -2,509 +2,111 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Neymar Dash — Target Strike 3D</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Media Qidiruvchi</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-    html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%;
-      overflow: hidden; background: #030712; font-family: system-ui, -apple-system, sans-serif; color: #f8fafc;
-    }
-    #app { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
-    .hud {
-      position: fixed; top: 12px; left: 12px; right: 12px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      pointer-events: none; z-index: 5;
-    }
-    .group { display: flex; gap: 6px; flex-wrap: wrap; }
-    .pill {
-      background: rgba(3, 7, 18, 0.78); border: 1px solid rgba(255,255,255,0.18);
-      backdrop-filter: blur(8px); padding: 7px 12px; border-radius: 999px;
-      font-weight: 800; font-size: 13px;
-    }
-    .gold { color: #facc15; border-color: rgba(250,204,21,0.45); }
-    .hud-btn {
-      pointer-events: auto; background: rgba(15, 23, 42, 0.85); color: #fff;
-      border: 1px solid rgba(255,255,255,0.22); border-radius: 999px;
-      padding: 7px 12px; font-weight: 800; font-size: 13px; cursor: pointer;
-    }
-    .crosshair {
-      position: fixed; left: 50%; top: 44%; transform: translate(-50%, -50%);
-      width: 44px; height: 44px; border: 2px solid rgba(250, 204, 21, 0.65);
-      border-radius: 50%; pointer-events: none; z-index: 4;
-      box-shadow: 0 0 18px rgba(250, 204, 21, 0.25);
-    }
-    .crosshair::after {
-      content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px;
-      background: #22c55e; border-radius: 50%; transform: translate(-50%, -50%);
-    }
-    .toast {
-      position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
-      background: linear-gradient(135deg, #22c55e, #facc15); color: #052e16;
-      font-weight: 900; padding: 6px 16px; border-radius: 999px; font-size: 13px;
-      opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 6;
-    }
-    .controls {
-      position: fixed; bottom: 14px; left: 12px; right: 12px;
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; z-index: 5;
-    }
-    .controls button {
-      padding: 12px 4px; font-size: 12px; font-weight: 800; border-radius: 13px;
-      border: 1px solid rgba(255,255,255,0.2); background: rgba(15, 23, 42, 0.72);
-      color: #fff; backdrop-filter: blur(6px);
-    }
-    .controls button.shoot {
-      background: linear-gradient(135deg, #facc15, #eab308); color: #0f172a; border: 0;
-    }
-    .overlay {
-      position: fixed; inset: 0; z-index: 10;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 24px; gap: 14px;
-      background: radial-gradient(circle at top, rgba(34,197,94,0.24), rgba(3,7,18,0.94));
-    }
-    .overlay h1 {
-      margin: 0; font-size: clamp(30px, 7.5vw, 48px);
-      background: linear-gradient(90deg, #facc15, #22c55e, #38bdf8);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .overlay p { margin: 0; max-width: 390px; color: #cbd5e1; font-size: 14px; line-height: 1.5; }
-    .start-btn {
-      border: 0; border-radius: 16px; padding: 15px 34px; font-size: 17px;
-      font-weight: 900; cursor: pointer; color: #052e16;
-      background: linear-gradient(135deg, #22c55e, #16a34a);
-    }
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 14px; background: #111; color: #fff; }
+    .row { display: flex; gap: 8px; margin-bottom: 10px; }
+    button, input { padding: 10px; border-radius: 10px; border: 1px solid #333; background: #1e1e1e; color: #fff; }
+    input { flex: 1; }
+    .active { background: #2563eb; border-color: #2563eb; }
+    .card { background: #1c1c1c; padding: 12px; border-radius: 12px; margin-top: 10px; }
   </style>
 </head>
 <body>
-  <div id="app"></div>
-  <div class="crosshair" id="crosshair"></div>
-  <div class="toast" id="toast"></div>
-
-  <div class="hud">
-    <div class="group">
-      <div class="pill gold" id="scoreEl">0 ball</div>
-      <div class="pill" id="distEl">0 m</div>
-      <div class="pill" id="hitsEl">🎯 0</div>
-      <div class="pill" id="bestEl">Rekord: 0</div>
-    </div>
-    <div class="group">
-      <button class="hud-btn" id="soundBtn">🔊</button>
-      <button class="hud-btn" id="pauseBtn">⏸</button>
-    </div>
+  <div class="row">
+    <button class="lang active" data-lang="uz">UZ</button>
+    <button class="lang" data-lang="ru">RU</button>
+    <button class="lang" data-lang="en">EN</button>
   </div>
 
-  <div class="controls">
-    <button id="leftBtn">◀ Chap</button>
-    <button id="jumpBtn">▲ Sakra</button>
-    <button class="shoot" id="shootBtn">⚽ Tep</button>
-    <button id="slideBtn">▼ Sirpa</button>
-    <button id="rightBtn">O‘ng ▶</button>
+  <div class="row">
+    <input id="q" placeholder="Qidirish..." />
+    <button id="searchBtn">Top</button>
   </div>
 
-  <div class="overlay" id="overlay">
-    <h1>NEYMAR STRIKE 3D</h1>
-    <p>Yuguring, to‘siqlardan o‘ting va <b>ekranni bosing</b> (yoki <b>⚽ Tep</b>) — to‘p nishonlarga tegsa katta ball beradi!</p>
-    <button class="start-btn" id="startBtn">Boshlash</button>
+  <div class="row">
+    <button class="tab active" data-tab="all">All</button>
+    <button class="tab" data-tab="images">Images</button>
+    <button class="tab" data-tab="videos">Videos</button>
+    <button class="tab" data-tab="saved">Saved</button>
   </div>
 
-  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <div id="list"></div>
+
   <script>
-    const app = document.getElementById('app');
-    const scoreEl = document.getElementById('scoreEl');
-    const distEl = document.getElementById('distEl');
-    const hitsEl = document.getElementById('hitsEl');
-    const bestEl = document.getElementById('bestEl');
-    const overlay = document.getElementById('overlay');
-    const startBtn = document.getElementById('startBtn');
-    const pauseBtn = document.getElementById('pauseBtn');
-    const soundBtn = document.getElementById('soundBtn');
-    const toast = document.getElementById('toast');
+    const tg = window.Telegram.WebApp;
+    tg.expand();
 
-    let audioCtx = null, soundOn = true;
-    function beep(freq, dur = 0.08, type = 'sine', vol = 0.08) {
-      if (!soundOn) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const o = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        o.type = type; o.frequency.value = freq;
-        g.gain.setValueAtTime(vol, audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(); o.stop(audioCtx.currentTime + dur);
-      } catch {}
-    }
-    function showToast(msg) {
-      toast.textContent = msg; toast.style.opacity = '1';
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toast.style.opacity = '0', 950);
+    let lang = "uz";
+    let tab = "all";
+    const sample = [
+      { id: 1, type: "images", title: "Demo Image", url: "https://picsum.photos/600/400" },
+      { id: 2, type: "videos", title: "Demo Video", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" }
+    ];
+
+    function getSaved() {
+      return JSON.parse(localStorage.getItem("saved_media") || "[]");
     }
 
-    // Procedural realistic textures (face, jersey #10, stadium crowd)
-    function makeFaceTexture() {
-      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-      const ctx = c.getContext('2d');
-      const g = ctx.createLinearGradient(0, 0, 0, 256);
-      g.addColorStop(0, '#e8b688'); g.addColorStop(1, '#c88d5e');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
-      // Hair top
-      ctx.fillStyle = '#141821'; ctx.fillRect(0, 0, 256, 68);
-      // Eyebrows & eyes
-      ctx.fillStyle = '#1c1917';
-      ctx.fillRect(58, 108, 48, 10); ctx.fillRect(150, 108, 48, 10);
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.ellipse(82, 130, 18, 10, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(174, 130, 18, 10, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#291d14';
-      ctx.beginPath(); ctx.arc(82, 130, 8, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(174, 130, 8, 0, Math.PI * 2); ctx.fill();
-      // Nose & stubble/smile
-      ctx.strokeStyle = '#9a5d37'; ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(128, 122); ctx.lineTo(122, 162); ctx.lineTo(136, 166); ctx.stroke();
-      ctx.strokeStyle = '#7c3f26'; ctx.lineWidth = 6; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.arc(128, 188, 24, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-      return new THREE.CanvasTexture(c);
-    }
-
-    function makeJerseyTexture() {
-      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#facc15'; ctx.fillRect(0, 0, 256, 256);
-      ctx.fillStyle = '#15803d'; ctx.fillRect(0, 0, 256, 36);
-      ctx.fillStyle = '#16a34a'; ctx.fillRect(0, 0, 34, 256); ctx.fillRect(222, 0, 34, 256);
-      ctx.fillStyle = '#0f172a'; ctx.font = '900 112px sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('10', 128, 148);
-      return new THREE.CanvasTexture(c);
-    }
-
-    function makeCrowdTexture() {
-      const c = document.createElement('canvas'); c.width = 512; c.height = 128;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 512, 128);
-      const colors = ['#facc15', '#22c55e', '#38bdf8', '#f8fafc', '#f97316', '#e11d48'];
-      for (let y = 10; y < 120; y += 18) {
-        for (let x = 6; x < 506; x += 14) {
-          ctx.fillStyle = colors[(x + y * 3) % colors.length];
-          ctx.beginPath(); ctx.arc(x + ((y / 18) % 2) * 5, y, 5, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(6, 1);
-      return tex;
-    }
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#061124');
-    scene.fog = new THREE.FogExp2('#061124', 0.015);
-
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 140);
-    camera.position.set(0, 4.9, 9.8);
-    camera.lookAt(0, 1.8, -18);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = true;
-    app.appendChild(renderer.domElement);
-
-    scene.add(new THREE.HemisphereLight('#bae6fd', '#052e16', 1.0));
-    const sun = new THREE.DirectionalLight('#fef9c3', 1.45);
-    sun.position.set(10, 24, 12); sun.castShadow = true;
-    scene.add(sun);
-
-    const LANES = [-2.6, 0, 2.6];
-    const pitch = new THREE.Mesh(
-      new THREE.PlaneGeometry(12, 220),
-      new THREE.MeshStandardMaterial({ color: '#15803d', roughness: 0.78 })
-    );
-    pitch.rotation.x = -Math.PI / 2; pitch.position.z = -90; pitch.receiveShadow = true;
-    scene.add(pitch);
-
-    const stripes = [];
-    const stripeGeo = new THREE.PlaneGeometry(11.6, 4.2);
-    const stripeMat = new THREE.MeshStandardMaterial({ color: '#166534', roughness: 0.85 });
-    for (let i = 0; i < 22; i++) {
-      const s = new THREE.Mesh(stripeGeo, stripeMat);
-      s.rotation.x = -Math.PI / 2; s.position.set(0, 0.01, 10 - i * 8); s.receiveShadow = true;
-      scene.add(s); stripes.push(s);
-    }
-
-    const lineMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.5 });
-    [-3.9, -1.3, 1.3, 3.9].forEach(lx => {
-      const l = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 220), lineMat);
-      l.rotation.x = -Math.PI / 2; l.position.set(lx, 0.02, -90); scene.add(l);
-    });
-
-    // Stands with crowd texture
-    const crowdTex = makeCrowdTexture();
-    const stands = [];
-    for (let i = 0; i < 12; i++) {
-      const z = 8 - i * 12;
-      [-1, 1].forEach(side => {
-        const g = new THREE.Group();
-        const stand = new THREE.Mesh(
-          new THREE.BoxGeometry(2.6, 6.2, 10.8),
-          new THREE.MeshStandardMaterial({ map: crowdTex, roughness: 0.8 })
-        );
-        stand.position.set(side * 7.6, 3.1, 0);
-        g.add(stand); g.position.z = z;
-        scene.add(g); stands.push(g);
+    function render(items) {
+      const box = document.getElementById("list");
+      box.innerHTML = "";
+      items.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML = `
+          <div><b>${item.title}</b> (${item.type})</div>
+          <div class="row" style="margin-top:8px">
+            <button onclick="sendToBot(${item.id})">Chatga yubor</button>
+            <button onclick="saveItem(${item.id})">Saqlash</button>
+          </div>
+        `;
+        box.appendChild(div);
       });
     }
 
-    // Player (more natural proportions + face/jersey texture)
-    const player = new THREE.Group();
-    const skinMat = new THREE.MeshStandardMaterial({ color: '#e2ad7f', roughness: 0.65 });
-    const faceMat = new THREE.MeshStandardMaterial({ map: makeFaceTexture(), roughness: 0.55 });
-    const jerseyMat = new THREE.MeshStandardMaterial({ map: makeJerseyTexture(), roughness: 0.45 });
-    const shortsMat = new THREE.MeshStandardMaterial({ color: '#1d4ed8', roughness: 0.55 });
-    const bootMat = new THREE.MeshStandardMaterial({ color: '#22c55e', roughness: 0.35 });
-
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.46, 1.25, 16), jerseyMat);
-    torso.position.y = 1.68; torso.castShadow = true; player.add(torso);
-
-    const shorts = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.44, 0.55, 14), shortsMat);
-    shorts.position.y = 0.92; shorts.castShadow = true; player.add(shorts);
-
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 24), faceMat);
-    head.position.y = 2.66; head.rotation.y = Math.PI; head.castShadow = true; player.add(head);
-
-    const legGeo = new THREE.CapsuleGeometry(0.14, 0.58, 6, 10);
-    const legL = new THREE.Mesh(legGeo, skinMat); legL.position.set(-0.22, 0.45, 0); legL.castShadow = true;
-    const legR = new THREE.Mesh(legGeo, skinMat); legR.position.set(0.22, 0.45, 0); legR.castShadow = true;
-    const bootL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.46), bootMat); bootL.position.set(0, -0.4, 0.08); legL.add(bootL);
-    const bootR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.46), bootMat); bootR.position.set(0, -0.4, 0.08); legR.add(bootR);
-    player.add(legL, legR);
-
-    const armGeo = new THREE.CapsuleGeometry(0.11, 0.54, 6, 10);
-    const armL = new THREE.Mesh(armGeo, skinMat); armL.position.set(-0.66, 1.72, 0); armL.castShadow = true;
-    const armR = new THREE.Mesh(armGeo, skinMat); armR.position.set(0.66, 1.72, 0); armR.castShadow = true;
-    player.add(armL, armR);
-
-    player.position.set(0, 0, 2.5);
-    scene.add(player);
-
-    // Game state
-    const BEST_KEY = 'neymar_strike_3d_best';
-    let best = Number(localStorage.getItem(BEST_KEY) || 0);
-    bestEl.textContent = `Rekord: ${best}`;
-
-    let state = 'menu', score = 0, distance = 0, hits = 0;
-    let speed = 22, runCycle = 0, lane = 1, jumpY = 0, jumpV = 0, slideTimer = 0;
-    let spawnTimer = 0.7, shootCooldown = 0;
-
-    const targets = [];   // { mesh, lane, active }
-    const obstacles = []; // { mesh, lane, kind }
-    const balls = [];     // { mesh, vx, vy, vz }
-
-    function createTarget(l) {
-      const g = new THREE.Group();
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(1.15, 0.16, 12, 28),
-        new THREE.MeshStandardMaterial({ color: '#facc15', emissive: '#ca8a04', emissiveIntensity: 0.5 })
-      );
-      const core = new THREE.Mesh(
-        new THREE.SphereGeometry(0.45, 14, 14),
-        new THREE.MeshStandardMaterial({ color: '#ef4444', emissive: '#b91c1c', emissiveIntensity: 0.45 })
-      );
-      g.add(ring, core);
-      g.position.set(LANES[l], 2.2, -78);
-      return g;
-    }
-
-    function createObstacle(l, kind) {
-      if (kind === 'banner') {
-        const m = new THREE.Mesh(
-          new THREE.BoxGeometry(2.5, 1.0, 0.4),
-          new THREE.MeshStandardMaterial({ color: '#f97316', roughness: 0.5 })
-        );
-        m.position.set(LANES[l], 2.4, -85); return m;
+    window.saveItem = (id) => {
+      const item = sample.find(x => x.id === id);
+      const saved = getSaved();
+      if (!saved.some(x => x.id === id)) {
+        saved.push(item);
+        localStorage.setItem("saved_media", JSON.stringify(saved));
       }
-      const m = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.55, 0.55, 1.6, 14),
-        new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.5 })
-      );
-      m.position.set(LANES[l], 0.8, -85); m.castShadow = true; return m;
-    }
+      alert("Saqlandi");
+    };
 
-    function shootBall() {
-      if (state !== 'playing' || shootCooldown > 0) return;
-      shootCooldown = 0.28;
-      const ball = new THREE.Mesh(
-        new THREE.SphereGeometry(0.36, 16, 16),
-        new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.25 })
-      );
-      ball.position.set(player.position.x, jumpY + 1.1, player.position.z - 1.2);
-      scene.add(ball);
-      balls.push({ mesh: ball, vx: (LANES[lane] - player.position.x) * 1.4, vy: 5.2, vz: -68 });
-      beep(620, 0.09, 'triangle', 0.1);
-    }
+    window.sendToBot = (id) => {
+      const item = sample.find(x => x.id === id);
+      tg.sendData(JSON.stringify({ lang, item }));
+    };
 
-    function spawnWave() {
-      const tl = Math.floor(Math.random() * 3);
-      const tMesh = createTarget(tl); scene.add(tMesh);
-      targets.push({ mesh: tMesh, lane: tl, active: true });
-
-      const ol = (tl + 1 + Math.floor(Math.random() * 2)) % 3;
-      const kind = Math.random() < 0.55 ? 'cone' : 'banner';
-      const oMesh = createObstacle(ol, kind); scene.add(oMesh);
-      obstacles.push({ mesh: oMesh, lane: ol, kind });
-    }
-
-    function clearAll() {
-      for (const x of [...targets, ...obstacles, ...balls]) scene.remove(x.mesh);
-      targets.length = 0; obstacles.length = 0; balls.length = 0;
-    }
-
-    function resetGame() {
-      clearAll();
-      score = 0; distance = 0; hits = 0; speed = 22; runCycle = 0;
-      lane = 1; jumpY = 0; jumpV = 0; slideTimer = 0; spawnTimer = 0.4; shootCooldown = 0;
-      player.position.set(0, 0, 2.5); player.scale.set(1, 1, 1);
-      state = 'playing'; overlay.style.display = 'none';
-      showToast('Ekranni bosib nishonga uring!');
-    }
-
-    function gameOver() {
-      state = 'gameover';
-      beep(140, 0.35, 'sawtooth', 0.14);
-      if (score > best) { best = score; localStorage.setItem(BEST_KEY, String(best)); }
-      bestEl.textContent = `Rekord: ${best}`;
-      overlay.querySelector('h1').textContent = 'O‘YIN TUGADI';
-      overlay.querySelector('p').textContent = `Ball: ${score} • Nishon: ${hits} • Masofa: ${Math.floor(distance)} m • Rekord: ${best}`;
-      startBtn.textContent = 'Qayta boshlash';
-      overlay.style.display = 'flex';
-    }
-
-    function moveLane(d) { if (state === 'playing') lane = Math.max(0, Math.min(2, lane + d)); }
-    function jump() { if (state === 'playing' && jumpY <= 0.02) { jumpV = 15.2; slideTimer = 0; beep(360, 0.09); } }
-    function slide() { if (state === 'playing' && jumpY <= 0.02) { slideTimer = 0.6; beep(220, 0.09, 'sawtooth', 0.05); } }
-
-    startBtn.addEventListener('click', resetGame);
-    pauseBtn.addEventListener('click', () => {
-      if (state === 'playing') { state = 'paused'; pauseBtn.textContent = '▶'; }
-      else if (state === 'paused') { state = 'playing'; pauseBtn.textContent = '⏸'; }
-    });
-    soundBtn.addEventListener('click', () => { soundOn = !soundOn; soundBtn.textContent = soundOn ? '🔊' : '🔇'; });
-    document.getElementById('leftBtn').addEventListener('click', () => moveLane(-1));
-    document.getElementById('rightBtn').addEventListener('click', () => moveLane(1));
-    document.getElementById('jumpBtn').addEventListener('click', jump);
-    document.getElementById('slideBtn').addEventListener('click', slide);
-    document.getElementById('shootBtn').addEventListener('click', shootBall);
-
-    let tx = 0, ty = 0, moved = false;
-    renderer.domElement.addEventListener('touchstart', (e) => {
-      tx = e.touches[0].clientX; ty = e.touches[0].clientY; moved = false;
-    }, { passive: true });
-    renderer.domElement.addEventListener('touchmove', (e) => {
-      if (Math.hypot(e.touches[0].clientX - tx, e.touches[0].clientY - ty) > 22) moved = true;
-    }, { passive: true });
-    renderer.domElement.addEventListener('touchend', (e) => {
-      const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
-      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 26) moveLane(dx > 0 ? 1 : -1);
-      else if (dy < -26) jump();
-      else if (dy > 26) slide();
-      else if (!moved) shootBall();
-    }, { passive: true });
-
-    window.addEventListener('keydown', (e) => {
-      const k = e.key.toLowerCase();
-      if (k === 'arrowleft' || k === 'a') moveLane(-1);
-      if (k === 'arrowright' || k === 'd') moveLane(1);
-      if (k === 'arrowup' || k === 'w') jump();
-      if (k === 'arrowdown' || k === 's') slide();
-      if (e.key === ' ') shootBall();
+    document.querySelectorAll(".lang").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".lang").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        lang = btn.dataset.lang;
+      };
     });
 
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        tab = btn.dataset.tab;
+        if (tab === "saved") return render(getSaved());
+        if (tab === "all") return render(sample);
+        render(sample.filter(x => x.type === tab));
+      };
     });
 
-    const clock = new THREE.Clock();
-    function animate() {
-      requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
+    document.getElementById("searchBtn").onclick = () => {
+      const text = document.getElementById("q").value.trim().toLowerCase();
+      render(sample.filter(x => x.title.toLowerCase().includes(text) || !text));
+    };
 
-      if (state === 'playing') {
-        speed = Math.min(42, speed + dt * 0.35);
-        distance += speed * dt * 0.6;
-        runCycle += dt * speed * 0.55;
-        if (shootCooldown > 0) shootCooldown -= dt;
-        if (slideTimer > 0) slideTimer -= dt;
-
-        for (const s of stripes) { s.position.z += speed * dt; if (s.position.z > 16) s.position.z -= 176; }
-        for (const st of stands) { st.position.z += speed * dt; if (st.position.z > 16) st.position.z -= 144; }
-
-        player.position.x += (LANES[lane] - player.position.x) * Math.min(1, dt * 14);
-        if (jumpY > 0 || jumpV > 0) {
-          jumpY += jumpV * dt; jumpV -= 42 * dt;
-          if (jumpY <= 0) { jumpY = 0; jumpV = 0; }
-        }
-        player.position.y = jumpY;
-        player.scale.y = slideTimer > 0 ? 0.58 : 1;
-
-        const sw = Math.sin(runCycle) * 0.85;
-        legL.rotation.x = sw; legR.rotation.x = -sw;
-        armL.rotation.x = -sw * 0.75; armR.rotation.x = sw * 0.75;
-
-        spawnTimer -= dt;
-        if (spawnTimer <= 0) { spawnWave(); spawnTimer = Math.max(0.85, 1.55 - speed * 0.015); }
-
-        // Balls vs Targets
-        for (let i = balls.length - 1; i >= 0; i--) {
-          const b = balls[i];
-          b.mesh.position.x += b.vx * dt;
-          b.mesh.position.y += b.vy * dt;
-          b.mesh.position.z += b.vz * dt;
-          b.vy -= 8 * dt;
-          b.mesh.rotation.x -= dt * 16;
-
-          for (let j = targets.length - 1; j >= 0; j--) {
-            const t = targets[j];
-            if (b.mesh.position.distanceTo(t.mesh.position) < 1.9) {
-              hits += 1; score += 50;
-              showToast('🎯 GOL! +50'); beep(920, 0.14, 'triangle', 0.12);
-              scene.remove(t.mesh); targets.splice(j, 1);
-              scene.remove(b.mesh); balls.splice(i, 1); break;
-            }
-          }
-          if (balls[i] && balls[i].mesh.position.z < -110) {
-            scene.remove(balls[i].mesh); balls.splice(i, 1);
-          }
-        }
-
-        for (let i = targets.length - 1; i >= 0; i--) {
-          const t = targets[i]; t.mesh.position.z += speed * dt;
-          if (t.mesh.position.z > 10) { scene.remove(t.mesh); targets.splice(i, 1); }
-        }
-
-        for (let i = obstacles.length - 1; i >= 0; i--) {
-          const o = obstacles[i]; o.mesh.position.z += speed * dt;
-          const dz = Math.abs(o.mesh.position.z - player.position.z);
-          const dx = Math.abs(o.mesh.position.x - player.position.x);
-          if (dz < 1.0 && dx < 1.0) {
-            if (o.kind === 'cone' && jumpY < 1.2) gameOver();
-            if (o.kind === 'banner' && slideTimer <= 0 && jumpY < 2.0) gameOver();
-          }
-          if (o.mesh.position.z > 10) { scene.remove(o.mesh); obstacles.splice(i, 1); }
-        }
-
-        camera.position.x += (player.position.x * 0.45 - camera.position.x) * dt * 6;
-        scoreEl.textContent = `${score} ball`;
-        distEl.textContent = `${Math.floor(distance)} m`;
-        hitsEl.textContent = `🎯 ${hits}`;
-        bestEl.textContent = `Rekord: ${Math.max(best, score)}`;
-      }
-      renderer.render(scene, camera);
-    }
-    animate();
+    render(sample);
   </script>
 </body>
 </html>
-
-
-      
